@@ -73,7 +73,8 @@ fun Color.toCssHex(): String = String.format("#%06X", toArgb() and 0xFFFFFF)
 @Composable
 fun GamePageScreen(
     game: ItchGame,
-    onBackButtonClick: () -> Unit = {}
+    onBackButtonClick: () -> Unit = {},
+    onAddToLibraryClick: () -> Unit = {}
 ) {
     var html by remember(game.url) { mutableStateOf<String?>(null) }
     var error by remember(game.url) { mutableStateOf<String?>(null) }
@@ -279,10 +280,10 @@ fun GamePageScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp)
+                .padding(top = 10.dp, end = 16.dp, bottom = 16.dp, start = 16.dp)
         ) {
 
-
+            // Back button
             DropButton(
                 modifier = Modifier
                     .height(44.dp)
@@ -290,13 +291,30 @@ fun GamePageScreen(
                     .align(Alignment.TopStart),
                 onClick = onBackButtonClick,
                 contentPadding = PaddingValues(6.dp),
-                style = DropButtonStyles.Primary.copy(cornerRadius = 6.dp)
+                style = DropButtonStyles.Base.copy(cornerRadius = 4.dp)
             ) {
                 Icon(
                     painterResource(R.drawable.arrow_forward_ios),
                     contentDescription = "arrow_back",
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.rotate(180f)
+                )
+            }
+
+            // Add to library button
+            DropButton(
+                modifier = Modifier
+                    .height(44.dp)
+                    .width(38.dp)
+                    .align(Alignment.TopEnd),
+                onClick = onAddToLibraryClick,
+                contentPadding = PaddingValues(6.dp),
+                style = DropButtonStyles.Base.copy(cornerRadius = 4.dp)
+            ) {
+                Icon(
+                    painterResource(R.drawable.bookmark),
+                    contentDescription = "bookmark",
+                    tint = MaterialTheme.colorScheme.onSurface,
                 )
             }
 

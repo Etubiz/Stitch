@@ -6,12 +6,14 @@ import android.content.Intent
 import android.os.Build
 import android.provider.Settings
 import android.util.Log
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -222,7 +224,6 @@ fun DownloadDropdown(gameUrl: String, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .height(44.dp),
-        //verticalAlignment = Alignment.Bottom,
     ) {
 
         val uploads = downloads?.uploads.orEmpty()
@@ -238,26 +239,45 @@ fun DownloadDropdown(gameUrl: String, modifier: Modifier = Modifier) {
                 DropButton(
                     onClick = { expanded = true },
                     enabled = !busy,
-                    modifier = Modifier.fillMaxWidth(),
-                    contentPadding = PaddingValues(vertical = 6.dp, horizontal = 6.dp),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(vertical = 6.dp, horizontal = 8.dp),
                 ) {
-                    Icon(
-                        painterResource(R.drawable.arrow_drop_down),
-                        contentDescription = "arrow_drop_down",
-                        tint = MaterialTheme.colorScheme.onSurface,
-                    )
+                    if (selected?.size?.isNotBlank() ?: true)
+                        Text(
+                            selected?.size.orEmpty(),
+                            color = MaterialTheme.colorScheme.tertiary,
+                            style = MaterialTheme.typography.labelMedium
+                        )
+
                     Text(
-                        text = selected?.label().orEmpty(),
+                        text = " " + selected?.name.orEmpty(),
+                        modifier = Modifier.weight(1f, true),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
+
+                    Icon(
+                        painterResource(R.drawable.arrow_drop_down),
+                        modifier = Modifier
+                            .width(18.dp)
+                            .fillMaxHeight()
+                            .rotate(if (expanded) 180f else 0f),
+                        contentDescription = "arrow_drop_down",
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
                 }
-                DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
+                DropdownMenu(
+                    expanded,
+                    onDismissRequest = { expanded = false }
+                ) {
                     uploads.forEach { upload ->
                         DropdownMenuItem(
-                            text = { Text(upload.label()) },
+                            text = {
+                                val size: String = if (upload.size.isNotBlank()) upload.size + " "  else ""
+                                Text(size + upload.name)
+                            },
                             onClick = { selected = upload; expanded = false },
                         )
                     }
@@ -323,10 +343,8 @@ fun DownloadDropdown(gameUrl: String, modifier: Modifier = Modifier) {
         }
     }
 
-}
+    message?.let {
+        Toast.makeText(context, it, Toast.LENGTH_LONG).show()
+    }
 
-private fun ItchUpload.label(): String = buildString {
-    if (size.isNotBlank()) append("($size) ")
-    append(name)
-    if (isAndroid) append(", Android")
 }
