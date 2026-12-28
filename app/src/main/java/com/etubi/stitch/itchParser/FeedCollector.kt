@@ -1,5 +1,6 @@
 package com.etubi.stitch.itchParser
 
+import android.R.id.input
 import android.util.Xml
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -41,11 +42,14 @@ data class ItchGame(
 
 class FeedCollector(private val client: OkHttpClient = OkHttpClient()) {
 
-    suspend fun fetchAndroidGames(page: Int = 1): List<ItchGame> = withContext(Dispatchers.IO) {
+    suspend fun fetchAndroidGames(sort: String, page: Int = 1, tags: List<String> = emptyList()): List<ItchGame> = withContext(Dispatchers.IO) {
+        //https://itch.io/games/new-and-popular/free/platform-android/tag-2d/tag-pixel-art/tag-singleplayer.xml?page=2
+
+        val tagsString = if (tags.isEmpty()) "" else
+            tags.joinToString(separator = "/", prefix = "/") { "tag-" + it /*.lowercase().replace(" ", "-") */}
 
         val request = Request.Builder()
-            //.url("https://itch.io/games/new-and-popular/free/platform-android.xml?page=$page")
-            .url("https://itch.io/games/top-sellers/free/platform-android.xml")
+            .url("https://itch.io/games/$sort/free/platform-android$tagsString.xml?page=$page")
             .header("User-Agent", "MyItchClient/0.1")
             .build()
         client.newCall(request).execute().use { response ->
@@ -63,26 +67,14 @@ class FeedCollector(private val client: OkHttpClient = OkHttpClient()) {
         var title = ""; var tagsString = ""; var link = ""; var desc = ""; var image: String? = null
 
         // Add dummys
-        games += ItchGame(
-            "Dummy Game",
-            listOf("Tag 1", "Tag 2",  "Tag 3"),
-            "",
-            "Game description with a few words",
-            "")
         
-        games += ItchGame(
-            "The Parrot Effect",
-            listOf("Shooter"),
-            "https://rombas.itch.io/the-parrot-effect",
-            "The game",
-            "https://img.itch.zone/aW1nLzEzNTg4MTkwLnBuZw==/315x250%23c/rHs394.png")
-
 //        games += ItchGame(
-//            "Mindustry",
-//            listOf("Strategy"),
-//            "https://anuke.itch.io/mindustry",
-//            "apk file here",
-//            "https://img.itch.zone/aW1nLzI2NjkyMjUxLnBuZw==/315x250%23c/ojkigl.png")
+//            "The Parrot Effect",
+//            listOf("Shooter"),
+//            "https://rombas.itch.io/the-parrot-effect",
+//            "The game",
+//            "https://img.itch.zone/aW1nLzEzNTg4MTkwLnBuZw==/315x250%23c/rHs394.png")
+
 
         var event = parser.eventType
         while (event != XmlPullParser.END_DOCUMENT) {
@@ -103,6 +95,7 @@ class FeedCollector(private val client: OkHttpClient = OkHttpClient()) {
             }
             event = parser.next()
         }
+
         return games
     }
 

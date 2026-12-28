@@ -7,11 +7,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
@@ -34,6 +36,7 @@ import com.etubi.stitch.uiComponents.DropButton
 import com.etubi.stitch.uiComponents.DropButtonStyles
 import com.etubi.stitch.uiComponents.FeedCardHorizontal
 import com.etubi.stitch.uiComponents.FeedCardVertical
+import com.etubi.stitch.uiComponents.FeedFilter
 import com.etubi.stitch.uiComponents.JerseyFont
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -46,8 +49,12 @@ class FeedViewModel(
     val games = _games.asStateFlow()
 
     init {
+        refresh("popular")
+    }
+
+    fun refresh(sort: String) {
         viewModelScope.launch {
-            runCatching { repo.fetchAndroidGames() }
+            runCatching { repo.fetchAndroidGames(sort) }
                 .onSuccess { _games.value = it }
                 .onFailure { Log.e("Itch", "Feed failed", it) }
         }
@@ -60,7 +67,7 @@ fun GameFeedScreen(
     vm: FeedViewModel = viewModel()
 ) {
     val games by vm.games.collectAsState()
-    var cardHorizontal by remember { mutableStateOf(true) }
+    var listView by remember { mutableStateOf(true) }
 
 
     LazyColumn(
@@ -71,7 +78,7 @@ fun GameFeedScreen(
         item {
             Column() {
                 Spacer(
-                    modifier = Modifier.height(48.dp)
+                    modifier = Modifier.height(32.dp)
                 )
 
                 Text(
@@ -87,39 +94,77 @@ fun GameFeedScreen(
                 )
 
                 Spacer(
-                    modifier = Modifier.height(48.dp)
+                    modifier = Modifier.height(32.dp)
+                )
+
+                FeedFilter(
+                    onTag = { },
+                    onSort = { sort ->
+                        vm.refresh(sort)
+                    },
+                    onListView = { listView = true },
+                    onGridView = { listView = false }
+                )
+
+                Spacer(
+                    modifier = Modifier.height(8.dp)
                 )
             }
         }
 
+        items(games.chunked(2)) { gamePair ->
 
-        items(games) { game ->
-            Box(
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.surfaceContainer)
-                    .fillMaxWidth()
-            ) {
-                if (cardHorizontal)
+            val game1 = gamePair[0]
+            val game2 = gamePair.getOrNull(1)
+
+            if (listView) {
+                Column(modifier = Modifier.fillMaxWidth()) {
                     FeedCardHorizontal(
-                        modifier = Modifier.clickable{ onGameClick(game) },
-                        game
+                        modifier = Modifier.clickable { onGameClick(game1) },
+                        game1
                     );
-                else
-                    FeedCardVertical(
-                        modifier = Modifier.clickable{ onGameClick(game) },
-                        game
-                    );
-            }
-            Box(
-                modifier = Modifier
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    .fillMaxWidth()
-                    .height(4.dp)
-            )
 
-            Spacer(
-                modifier = Modifier.height(12.dp)
-            )
+                    if (game2 != null) {
+                        Spacer(
+                            modifier = Modifier.height(12.dp)
+                        )
+                        FeedCardHorizontal(
+                            modifier = Modifier.clickable { onGameClick(game2) },
+                            game2
+                        );
+                    }
+                }
+                Spacer(
+                    modifier = Modifier.height(12.dp)
+                )
+            }
+            else {
+                Row(modifier = Modifier.fillMaxWidth()) {
+                    FeedCardVertical(
+                        modifier = Modifier
+                            .clickable{ onGameClick(game1) }
+                            .weight(1f),
+                        game1
+                    );
+                    Spacer(
+                        modifier = Modifier.width(12.dp)
+                    )
+                    if (game2 != null)
+                        FeedCardVertical(
+                            modifier = Modifier
+                                .clickable{ onGameClick(game2) }
+                                .weight(1f),
+                            game2
+                        );
+                    else
+                        Spacer(modifier = Modifier.weight(1f))
+                }
+                Spacer(
+                    modifier = Modifier.height(16.dp)
+                )
+            };
+
+
         }
 
 //        item {
