@@ -35,6 +35,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,7 +77,7 @@ fun GamePageScreen(
     onBackButtonClick: () -> Unit = {},
     onAddToLibraryClick: () -> Unit = {}
 ) {
-    var html by remember(game.url) { mutableStateOf<String?>(null) }
+    var html by rememberSaveable(game.url) { mutableStateOf<String?>(null) }
     var error by remember(game.url) { mutableStateOf<String?>(null) }
 
     var pendingUrl by remember { mutableStateOf<String?>(null) }
@@ -324,72 +325,6 @@ fun GamePageScreen(
                     .fillMaxWidth()
                     .align(Alignment.BottomCenter)
             )
-
-//            Row(
-//                modifier = Modifier
-//                    .align(Alignment.BottomCenter)
-//                    .height(44.dp),
-//                verticalAlignment = Alignment.Bottom,
-//            ) {
-//
-//                DropButton(
-//                    onClick = { },
-//                    modifier = Modifier
-//                        .fillMaxHeight()
-//                        .weight(1f, true),
-//                    depth = 6.dp,
-//                    pressedDepth = 5.dp
-//                ) {
-//                    Text(
-//                        text = game.title,
-//                        modifier = Modifier.fillMaxWidth(),
-//                        overflow = TextOverflow.Ellipsis,
-//                        textAlign = TextAlign.Left,
-//                        style = MaterialTheme.typography.titleSmall,
-//                        color = MaterialTheme.colorScheme.onSurface
-//                    )
-//                }
-//
-//
-//
-//                VerticalDivider(
-//                    modifier = Modifier.fillMaxHeight(),
-//                    thickness = 2.dp,
-//                    color = MaterialTheme.colorScheme.surfaceContainerLowest
-//                )
-//
-//                DropButton(
-//                    onClick = { },
-//                    modifier = Modifier
-//                        .fillMaxHeight()
-//                        .width(112.dp),
-//                    text = "Download",
-//                    style = DropButtonStyles.Primary
-//                    //textStyle = MaterialTheme.typography.titleLarge
-//                )
-//
-//
-//
-//                VerticalDivider(
-//                    modifier = Modifier.fillMaxHeight(),
-//                    thickness = 1.dp,
-//                    color = MaterialTheme.colorScheme.primaryContainer
-//                )
-//
-//                DropButton(
-//                    modifier = Modifier
-//                        .fillMaxHeight(),
-//                    onClick = { },
-//                    contentPadding = PaddingValues(vertical = 6.dp, horizontal = 4.dp),
-//                    style = DropButtonStyles.Primary
-//                ) {
-//                    Icon(
-//                        painterResource(R.drawable.three_dots),
-//                        contentDescription = "three_dots",
-//                        tint = MaterialTheme.colorScheme.onPrimary,
-//                    )
-//                }
-//            }
         }
     }
 }

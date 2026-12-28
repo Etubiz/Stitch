@@ -25,6 +25,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,16 +93,17 @@ fun FeedFilter(
     val loading by vm.loading.collectAsState()
     val error by vm.error.collectAsState()
 
-    var sortExpanded by remember { mutableStateOf(false) }
+    var sortExpanded by rememberSaveable { mutableStateOf(false) }
 
     val sortOptions =
         listOf("popular", "new-and-popular", "top-sellers", "top-rated", "newest")
-    var selectedSort by remember { mutableStateOf(sortOptions[0]) }
+    var selectedSort by rememberSaveable { mutableStateOf(sortOptions[0]) }
 
-    var listView by remember { mutableStateOf(true) }
+    // Uhh this is not good, 'cause the same variable exists in GameFeedScreen
+    var listView by rememberSaveable { mutableStateOf(true) }
 
-    var tagExpanded by remember { mutableStateOf(false) }
-    var selectedTag by remember { mutableStateOf<String?>(null) }
+    var tagExpanded by rememberSaveable { mutableStateOf(false) }
+    var selectedTag by rememberSaveable { mutableStateOf<String?>(null) }
 
 
     Column(

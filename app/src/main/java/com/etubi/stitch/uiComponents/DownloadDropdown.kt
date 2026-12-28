@@ -12,6 +12,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.RectangleShape
@@ -32,18 +33,29 @@ import java.io.File
 import com.etubi.stitch.R
 import androidx.core.net.toUri
 import androidx.core.content.edit
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.etubi.stitch.itchParser.DownloadsViewModel
+import com.etubi.stitch.itchParser.ItchUploadSaver
 
 @Composable
 fun DownloadDropdown(gameUrl: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var downloads by remember(gameUrl) { mutableStateOf<ItchDownloads?>(null) }
-    var selected by remember(gameUrl) { mutableStateOf<ItchUpload?>(null) }
+    val viewModel = viewModel { DownloadsViewModel(gameUrl) }
+    var downloads = viewModel.downloads
+
+    //var downloads by rememberSaveable(gameUrl) { mutableStateOf<ItchDownloads?>(null) }
+    //var selected by rememberSaveable(gameUrl) { mutableStateOf<ItchUpload?>(null) }
+    var selected by rememberSaveable(
+        stateSaver = ItchUploadSaver
+    ) {
+        mutableStateOf<ItchUpload?>(null)
+    }
     var message by remember(gameUrl) { mutableStateOf<String?>(null) }
-    var progress by remember(gameUrl) { mutableStateOf<Float?>(null) }
-    var busy by remember(gameUrl) { mutableStateOf(false) }
-    var expanded by remember { mutableStateOf(false) }
+    var progress by rememberSaveable(gameUrl) { mutableStateOf<Float?>(null) }
+    var busy by rememberSaveable(gameUrl) { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(gameUrl) {
         try {

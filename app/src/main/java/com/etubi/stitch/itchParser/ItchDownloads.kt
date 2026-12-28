@@ -3,6 +3,8 @@ package com.etubi.stitch.itchParser
 
 import android.content.Context
 import android.content.Intent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -18,6 +20,35 @@ import java.net.URL
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.collections.filter
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
+
+class DownloadsViewModel(private val url: String) : ViewModel() {
+    var downloads by mutableStateOf<ItchDownloads?>(null)
+        private set
+    var error by mutableStateOf<String?>(null)
+        private set
+
+    init { load() }
+
+    fun load() {
+        viewModelScope.launch {
+            error = null
+            try {
+                downloads = ItchDownloads.load(url)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                error = e.message ?: "Couldn't load downloads"
+            }
+        }
+    }
+}
 
 data class ItchUpload(
     val id: String,
@@ -25,6 +56,38 @@ data class ItchUpload(
     val size: String,
     val isAndroid: Boolean,
     val date: LocalDateTime?,
+)//: Serializable
+
+val ItchUploadSaver = Saver<ItchUpload?, List<Any>>(
+    save = { upload ->
+        if (upload == null) {
+            listOf(false)
+        } else {
+            listOf(
+                true,
+                upload.id,
+                upload.name,
+                upload.size,
+                upload.isAndroid,
+                upload.date?.toString() ?: ""
+            )
+        }
+    },
+    restore = { saved ->
+        if (saved[0] == false) {
+            null
+        } else {
+            ItchUpload(
+                id = saved[1] as String,
+                name = saved[2] as String,
+                size = saved[3] as String,
+                isAndroid = saved[4] as Boolean,
+                date = (saved[5] as? String)
+                    ?.takeIf { it.isNotEmpty() }
+                    ?.let(LocalDateTime::parse)
+            )
+        }
+    }
 )
 
 class ItchDownloads(
@@ -34,7 +97,7 @@ class ItchDownloads(
     private val downloadPageUrl: String?,
     val uploads: List<ItchUpload>,
 ) {
-    /** Newest by date if every APK shows one, otherwise by upload id (ids increase over time). */
+    // Newest by date if every APK shows one, otherwise by upload id (ids increase over time).
     val newestAndroid: ItchUpload?
         get() {
             val android = uploads.filter { it.isAndroid }
@@ -42,7 +105,7 @@ class ItchDownloads(
             else android.maxByOrNull { it.id.toLongOrNull() ?: 0L }
         }
 
-    /** Signed links expire quickly, so call this only when the user taps download. */
+    // Signed links expire quickly, so call this only when the user taps download.
     suspend fun resolve(upload: ItchUpload): String = withContext(Dispatchers.IO) {
         // Pay-what-you-want: the token in the download page address is not a purchase key,
         // so it must not be sent as one. The session cookies and CSRF token are enough.
@@ -131,7 +194,7 @@ class ItchDownloads(
     }
 }
 
-/** Streams to the app cache under the server's file name. */
+// Streams to the app cache under the server's file name.
 suspend fun downloadFile(
     context: Context,
     url: String,
