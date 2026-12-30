@@ -1,5 +1,6 @@
 package com.etubi.stitch.uiComponents
 
+import android.R.attr.category
 import android.R.attr.direction
 import android.R.attr.onClick
 import android.widget.Toast
@@ -58,6 +59,36 @@ class FeedFilterViewModel(
     private val _error = MutableStateFlow<String?>(null)
     val error = _error.asStateFlow()
 
+    val sortOptions =
+        listOf("popular", "new-and-popular", "top-sellers", "top-rated", "newest")
+
+    var sortExpanded by mutableStateOf(false)
+        private set
+    var selectedSort by mutableStateOf(sortOptions[0])
+        private set
+    var listView by mutableStateOf(true)
+        private set
+    var tagExpanded by mutableStateOf(false)
+        private set
+    var selectedTag by mutableStateOf<String?>(null)
+        private set
+
+    fun updateSortExpanded(expanded: Boolean) {
+        sortExpanded = expanded
+    }
+    fun updateSelectedSort(sort: String) {
+        selectedSort = sort
+    }
+    fun updateListView(listView: Boolean) {
+        this.listView = listView
+    }
+    fun updateTagExpanded(expanded: Boolean) {
+        tagExpanded = expanded
+    }
+    fun updateSelectedTag(tag: String) {
+        selectedTag = tag
+    }
+
     init {
        loadTags()
     }
@@ -93,18 +124,24 @@ fun FeedFilter(
     val loading by vm.loading.collectAsState()
     val error by vm.error.collectAsState()
 
-    var sortExpanded by rememberSaveable { mutableStateOf(false) }
+//    var sortExpanded by rememberSaveable { mutableStateOf(false) }
+//
+//    val sortOptions =
+//        listOf("popular", "new-and-popular", "top-sellers", "top-rated", "newest")
+//    var selectedSort by rememberSaveable { mutableStateOf(sortOptions[0]) }
+//
+//    // Uhh this is not good, 'cause the same variable exists in GameFeedScreen
+//    var listView by rememberSaveable { mutableStateOf(true) }
+//
+//    var tagExpanded by rememberSaveable { mutableStateOf(false) }
+//    var selectedTag by rememberSaveable { mutableStateOf<String?>(null) }
 
-    val sortOptions =
-        listOf("popular", "new-and-popular", "top-sellers", "top-rated", "newest")
-    var selectedSort by rememberSaveable { mutableStateOf(sortOptions[0]) }
-
-    // Uhh this is not good, 'cause the same variable exists in GameFeedScreen
-    var listView by rememberSaveable { mutableStateOf(true) }
-
-    var tagExpanded by rememberSaveable { mutableStateOf(false) }
-    var selectedTag by rememberSaveable { mutableStateOf<String?>(null) }
-
+    val sortExpanded = vm.sortExpanded
+    val sortOptions = vm.sortOptions
+    val selectedSort = vm.selectedSort
+    val listView = vm.listView
+    val tagExpanded = vm.tagExpanded
+    val selectedTag = vm.selectedTag
 
     Column(
         modifier = modifier
@@ -113,7 +150,7 @@ fun FeedFilter(
 
         DropButton(
             onClick = {
-                if (tags.isNotEmpty()) tagExpanded = true
+                if (tags.isNotEmpty()) vm.updateTagExpanded(true)//tagExpanded = true
              },
             modifier = Modifier
                 .fillMaxHeight()
@@ -145,7 +182,7 @@ fun FeedFilter(
         }
         DropdownMenu(
             tagExpanded,
-            onDismissRequest = { tagExpanded = false }
+            onDismissRequest = {vm.updateTagExpanded(false)} //{ tagExpanded = false }
         ) {
             tags.forEach { tag ->
                 DropdownMenuItem(
@@ -153,8 +190,8 @@ fun FeedFilter(
                         Text(tag)
                     },
                     onClick = {
-                        selectedTag = tag;
-                        tagExpanded = false
+                        vm.updateSelectedTag(tag)//selectedTag = tag;
+                        vm.updateTagExpanded(false)//tagExpanded = false
                     },
                 )
             }
@@ -171,7 +208,7 @@ fun FeedFilter(
 
         Row() {
             DropButton(
-                onClick = { sortExpanded = true },
+                onClick = { vm.updateSortExpanded(true) }, //{ sortExpanded = true },
                 modifier = Modifier
                     .fillMaxHeight()
                     .width(154.dp),
@@ -206,7 +243,7 @@ fun FeedFilter(
             }
             DropdownMenu(
                 sortExpanded,
-                onDismissRequest = { sortExpanded = false }
+                onDismissRequest = { vm.updateSortExpanded(false) }//{ sortExpanded = false }
             ) {
                 sortOptions.forEach { option ->
                     DropdownMenuItem(
@@ -218,8 +255,8 @@ fun FeedFilter(
                             )
                         },
                         onClick = {
-                            selectedSort = option
-                            sortExpanded = false
+                            vm.updateSelectedSort(option) //selectedSort = option
+                            vm.updateSortExpanded(false) //sortExpanded = false
                             onSort(option)
                         },
                     )
@@ -239,7 +276,7 @@ fun FeedFilter(
                         .width(32.dp),
                         //.align(Alignment.TopStart),
                     onClick = {
-                        listView = true
+                        vm.updateListView(true) //listView = true
                         onListView()
                     },
                     depth = 4.dp,
@@ -261,7 +298,7 @@ fun FeedFilter(
                         .height(36.dp)
                         .width(32.dp),
                     onClick = {
-                        listView = false
+                        vm.updateListView(false) //listView = false
                         onGridView()
                     },
                     depth = 4.dp,

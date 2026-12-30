@@ -76,7 +76,7 @@ fun GameFeedScreen(
             .fillMaxSize()
             .padding(start = 8.dp, end = 8.dp)
     ) {
-        item {
+        item(/*key = "filter_section"*/) {
             Column() {
                 Spacer(
                     modifier = Modifier.height(32.dp)
